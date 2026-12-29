@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神秘复苏 · 规则人生</title>
+
+<style>
+:root {
+  --gold: #d5b56b;
+  --dark: rgba(8, 10, 15, .94);
+  --line: rgba(255,255,255,.18);
+  --text: #eeeeee;
+  --muted: #aaaaaa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08090b;
+  color: var(--text);
+  font-family: "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =========================
+   游戏主画面
+========================= */
+
+.game-screen {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  transition: background .6s ease;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.85)),
+    radial-gradient(circle at 50% 18%, #27344a, #111724 45%, #050608 90%);
+}
+
+.game-screen.day {
+  background:
+    linear-gradient(180deg, rgba(80,100,125,.1), rgba(0,0,0,.82)),
+    radial-gradient(circle at 50% 18%, #71879a, #29343d 47%, #090b0d 90%);
+}
+
+.game-screen.night {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.88)),
+    radial-gradient(circle at 50% 18%, #27344a, #111724 45%, #050608 90%);
+}
+
+.game-screen.old-building {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.88)),
+    linear-gradient(90deg, #151515, #554238 48%, #151416);
+}
+
+.game-screen.market {
+  background:
+    linear-gradient(180deg, rgba(100,60,20,.1), rgba(0,0,0,.86)),
+    radial-gradient(circle at 50% 35%, #765933, #30251e 48%, #090909 90%);
+}
+
+.game-screen.hospital {
+  background:
+    linear-gradient(180deg, rgba(180,210,220,.1), rgba(0,0,0,.86)),
+    linear-gradient(110deg, #35434a, #9cafb0 48%, #1b2427);
+}
+
+/* =========================
+   顶部栏
+========================= */
+
+.top-bar {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(0,0,0,.76), rgba(0,0,0,0));
+}
+
+.logo {
+  color: var(--gold);
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 8px #000;
+}
+
+.top-actions button {
+  margin-left: 6px;
+  padding: 7px 12px;
+  color: #ddd;
+  background: rgba(0,0,0,.45);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.top-actions button:hover {
+  color: #fff;
+  border-color: var(--gold);
+}
+
+.scene-info {
+  position: absolute;
+  z-index: 5;
+  left: 32px;
+  top: 78px;
+  color: rgba(255,255,255,.72);
+  font-size: 13px;
+  text-shadow: 0 2px 5px #000;
+}
+
+.scene-info span {
+  margin-right: 15px;
+}
+
+/* =========================
+   中央人物剪影
+========================= */
+
+.character {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 12%;
+  width: 420px;
+  height: 61vh;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.character-silhouette {
+  position: relative;
+  width: 210px;
+  height: 440px;
+  opacity: .82;
+  border-radius: 48% 48% 12% 12%;
+  background: linear-gradient(
+    90deg,
+    transparent 18%,
+    rgba(30,30,35,.95) 19% 81%,
+    transparent 82%
+  );
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,.8));
+}
+
+.character-silhouette::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 64px;
+  width: 82px;
+  height: 98px;
+  border-radius: 50%;
+  background: #b7b8ba;
+  box-shadow: 0 0 35px rgba(255,255,255,.18);
+}
+
+.character-silhouette::after {
+  content: "";
+  position: absolute;
+  top: 124px;
+  left: 36px;
+  width: 138px;
+  height: 285px;
+  border-radius: 44% 44% 8% 8%;
+  background: #202126;
+}
+
+/* =========================
+   对话框
+========================= */
+
+.dialogue-box {
+  position: absolute;
+  z-index: 10;
+  left: 5%;
+  right: 5%;
+  bottom: 42px;
+  min-height: 190px;
+  padding: 25px 30px 30px;
+  background: linear-gradient(
+    180deg,
+    rgba(12,14,19,.92),
+    rgba(6,7,10,.98)
+  );
+  border: 1px solid rgba(213,181,107,.6);
+  border-radius: 5px;
+  box-shadow: 0 0 30px rgba(0,0,0,.7);
+}
+
+.speaker {
+  position: absolute;
+  left: 25px;
+  top: -25px;
+  min-width: 115px;
+  padding: 7px 20px;
+  color: #111;
+  background: var(--gold);
+  text-align: center;
+  font-weight: bold;
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+}
+
+.dialogue-text {
+  min-height: 82px;
+  padding-top: 18px;
+  color: #eeeeee;
+  font-size: 18px;
+  line-height: 1.9;
+  letter-spacing: 1px;
+  white-space: pre-wrap;
+  text-shadow: 0 2px 3px #000;
+}
+
+.next-hint {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  color: var(--gold);
+  font-size: 13px;
+  animation: blink 1.4s infinite;
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: .25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================
+   选项区域
+   关键修复：
+   选项显示时，对话框会隐藏
+========================= */
+
+.choices {
+  position: absolute;
+  z-index: 15;
+  left: 12%;
+  right: 12%;
+  bottom: 52px;
+  max-height: 72vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choice-button {
+  width: 100%;
+  padding: 14px 21px;
+  color: #eee;
+  background: linear-gradient(
+    90deg,
+    rgba(22,25,32,.98),
+    rgba(39,43,53,.98)
+  );
+  border: 1px solid rgba(213,181,107,.65);
+  border-radius: 4px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  transition: .2s;
+}
+
+.choice-button:hover {
+  color: #fff;
+  background: linear-gradient(90deg, #765f2b, #493c25);
+  border-color: #e8c977;
+  transform: translateX(8px);
+}
+
+.choice-button small {
+  display: block;
+  margin-top: 4px;
+  color: #999;
+  font-size: 12px;
+}
+
+/* =========================
+   右侧面板
+========================= */
+
+.side-panel {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  right: -390px;
+  bottom: 0;
+  width: 370px;
+  padding: 74px 22px 25px;
+  overflow-y: auto;
+  background: rgba(10,12,16,.98);
+  border-left: 1px solid var(--line);
+  transition: right .3s ease;
+}
+
+.side-panel.open {
+  right: 0;
+}
+
+.side-panel h2 {
+  margin: 0 0 20px;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.close-panel {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 6px 12px;
+  color: #ddd;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-size: 14px;
+}
+
+.status-item span:first-child {
+  color: var(--muted);
+}
+
+.log-item {
+  padding: 12px 0;
+  color: #ccc;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.setting-row {
+  margin: 14px 0;
+}
+
+.setting-row label {
+  display: block;
+  margin-bottom: 5px;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.setting-row input {
+  width: 100%;
+  padding: 10px;
+  color: #eee;
+  background: #111318;
+  border: 1px solid #444;
+  outline: none;
+}
+
+.setting-row input:focus {
+  border-color: var(--gold);
+}
+
+.panel-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px;
+  color: #fff;
+  background: #303641;
+  border: 1px solid #555d6d;
+}
+
+.panel-button:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.notice {
+  color: #999;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+/* =========================
+   开始界面
+========================= */
+
+.start-screen {
+  position: absolute;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,.92)),
+    radial-gradient(circle at 50% 35%, #3a3b40, #08090b 75%);
+}
+
+.start-card {
+  width: min(760px, 92vw);
+  max-height: 90vh;
+  padding: 34px 42px;
+  overflow-y: auto;
+  background: rgba(11,13,17,.95);
+  border: 1px solid rgba(213,181,107,.6);
+  box-shadow: 0 0 50px rgba(0,0,0,.8);
+}
+
+.start-title {
+  margin-bottom: 5px;
+  color: var(--gold);
+  text-align: center;
+  font-size: 30px;
+  letter-spacing: 6px;
+}
+
+.start-subtitle {
+  margin-bottom: 28px;
+  color: #888;
+  text-align: center;
+}
+
+.setup-title {
+  margin-bottom: 18px;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.setup-question {
+  margin: 18px 0;
+  font-size: 18px;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.setup-option {
+  padding: 13px;
+  color: #ddd;
+  background: #171a20;
+  border: 1px solid #3b404a;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.setup-option:hover {
+  color: #fff;
+  background: #403721;
+  border-color: var(--gold);
+}
+
+.text-input {
+  width: 100%;
+  padding: 12px;
+  color: #eee;
+  background: #111318;
+  border: 1px solid #454a54;
+  outline: none;
+}
+
+.text-input:focus {
+  border-color: var(--gold);
+}
+
+.start-button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  color: #fff;
+  background: #8c702e;
+  border: 0;
+  font-size: 17px;
+}
+
+.start-button:hover {
+  background: #b18c3e;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================
+   手机适配
+========================= */
+
+@media (max-width: 700px) {
+  .top-bar {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .logo {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .top-actions button {
+    margin-left: 2px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .scene-info {
+    top: 67px;
+    left: 15px;
+  }
+
+  .character {
+    top: 10%;
+    width: 300px;
+    height: 48vh;
+  }
+
+  .character-silhouette {
+    transform: scale(.65);
+    transform-origin: bottom center;
+  }
+
+  .dialogue-box {
+    left: 3%;
+    right: 3%;
+    bottom: 20px;
+    min-height: 205px;
+    padding: 20px 17px;
+  }
+
+  .dialogue-text {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .speaker {
+    left: 14px;
+  }
+
+  .choices {
+    left: 5%;
+    right: 5%;
+    bottom: 25px;
+    max-height: 80vh;
+  }
+
+  .choice-button {
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+
+  .choice-button small {
+    font-size: 11px;
+  }
+
+  .option-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .start-card {
+    padding: 25px 20px;
+  }
+
+  .start-title {
+    font-size: 23px;
+  }
+
+  .side-panel {
+    width: 88vw;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameScreen" class="game-screen night">
+
+  <div class="top-bar">
+    <div class="logo">《神秘复苏 · 规则人生》</div>
+
+    <div class="top-actions">
+      <button onclick="togglePanel('statusPanel')">状态</button>
+      <button onclick="togglePanel('logPanel')">记录</button>
+      <button onclick="togglePanel('settingPanel')">设置</button>
+    </div>
+  </div>
+
+  <div class="scene-info">
+    <span id="dateText">----</span>
+    <span id="placeText">----</span>
+    <span id="eraText">----</span>
+  </div>
+
+  <div class="character">
+    <div class="character-silhouette"></div>
+  </div>
+
+  <!-- 对话框 -->
+  <div id="dialogueBox" class="dialogue-box">
+    <div id="speaker" class="speaker">系统</div>
+    <div id="dialogueText" class="dialogue-text"></div>
+    <div class="next-hint">点击继续 ▾</div>
+  </div>
+
+  <!-- 选项 -->
+  <div id="choices" class="choices hidden"></div>
+
+  <!-- 状态面板 -->
+  <div id="statusPanel" class="side-panel">
+    <button class="close-panel" onclick="closePanels()">关闭</button>
+    <h2>人生状态</h2>
+    <div id="statusContent"></div>
+  </div>
+
+  <!-- 记录面板 -->
+  <div id="logPanel" class="side-panel">
+    <button class="close-panel" onclick="closePanels()">关闭</button>
+    <h2>人生记录</h2>
+    <div id="logContent"></div>
+  </div>
+
+  <!-- 设置面板 -->
+  <div id="settingPanel" class="side-panel">
+    <button class="close-panel" onclick="closePanels()">关闭</button>
+    <h2>系统设置</h2>
+
+    <button class="panel-button" onclick="saveGame()">保存游戏</button>
+    <button class="panel-button" onclick="loadGame()">读取存档</button>
+    <button class="panel-button" onclick="restartGame()">重新开始</button>
+
+    <hr style="border-color:rgba(255,255,255,.1);margin:22px 0">
+
+    <div class="setting-row">
+      <label>DeepSeek API 地址</label>
+      <input
+        id="apiUrl"
+        value="https://api.deepseek.com/chat/completions"
+      >
+    </div>
+
+    <div class="setting-row">
+      <label>DeepSeek 模型</label>
+      <input
+        id="modelName"
+        value="deepseek-chat"
+      >
+    </div>
+
+    <div class="setting-row">
+      <label>DeepSeek API Key</label>
+      <input
+        id="apiKey"
+        type="password"
+        placeholder="sk-..."
+      >
+    </div>
+
+    <button class="panel-button" onclick="saveSettings()">
+      保存 AI 设置
+    </button>
+
+    <p class="notice">
+      默认使用 DeepSeek。
+      不填写 API Key 时，游戏使用本地剧情。
+      填写 API Key 后，可以使用自由行动功能。
+    </p>
+
+    <p class="notice">
+      注意：直接在浏览器中填写 API Key 只适合个人测试。
+      如果以后公开发布，需要增加后端服务器保护 API Key。
+    </p>
+  </div>
+
+  <!-- 创建角色界面 -->
+  <div id="startScreen" class="start-screen">
+    <div class="start-card">
+      <div class="start-title">规则人生</div>
+
+      <div class="start-subtitle">
+        你插下的第一炷香，将决定这座城里多一个什么样的人。
+      </div>
+
+      <div id="setupArea"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let game = null;
+let currentNode = "intro_1";
+let setupStep = 0;
+
+const setupData = {
+  name: "",
+  era: "复苏高峰",
+  origin: "普通学生之家",
+  location: "老城",
+  talent: "机灵",
+  goal: "平安活下去"
+};
+
+const setupSteps = [
+  {
+    title: "你叫什么名字？",
+    type: "input",
+    key: "name",
+    placeholder: "请输入姓名"
+  },
+  {
+    title: "你选择出生在哪个年代？",
+    type: "options",
+    key: "era",
+    options: [
+      "复苏初期",
+      "复苏高峰",
+      "规则常态"
+    ]
+  },
+  {
+    title: "你出生在什么样的家庭？",
+    type: "options",
+    key: "origin",
+    options: [
+      "普通学生之家",
+      "上班族家庭",
+      "医生/护士之家",
+      "黄金相关家庭",
+      "幸存者旁支",
+      "组织相关家庭",
+      "孤儿/善堂",
+      "规则研究者学徒",
+      "正行商家"
+    ]
+  },
+  {
+    title: "你生活在城里的哪个区域？",
+    type: "options",
+    key: "location",
+    options: [
+      "老城",
+      "东市",
+      "西关",
+      "北郊",
+      "学校区",
+      "规则高发区"
+    ]
+  },
+  {
+    title: "你身上有什么明显资质？",
+    type: "options",
+    key: "talent",
+    options: [
+      "平庸",
+      "机灵",
+      "结实",
+      "嘴甜",
+      "识字",
+      "过目不忘",
+      "胆大包天",
+      "对异常敏感"
+    ]
+  },
+  {
+    title: "你这一生最初的目标是什么？",
+    type: "input",
+    key: "goal",
+    placeholder: "例如：平安活下去，攒钱开一家小店"
+  }
+];
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+/* =========================
+   创建角色
+========================= */
+
+function renderSetup() {
+  const step = setupSteps[setupStep];
+
+  let html = `
+    <div class="setup-title">
+      角色创建 · ${setupStep + 1}/${setupSteps.length}
+    </div>
+    <div class="setup-question">${step.title}</div>
+  `;
+
+  if (step.type === "input") {
+    html += `
+      <input
+        id="setupInput"
+        class="text-input"
+        placeholder="${step.placeholder}"
+        value="${setupData[step.key] || ""}"
+      >
+
+      <button class="start-button" onclick="nextSetup()">
+        确定
+      </button>
+    `;
+  }
+
+  if (step.type === "options") {
+    html += `<div class="option-grid">`;
+
+    step.options.forEach(option => {
+      html += `
+        <button
+          class="setup-option"
+          onclick="selectSetupOption('${escapeAttr(option)}')"
+        >
+          ${option}
+        </button>
+      `;
+    });
+
+    html += `</div>`;
+  }
+
+  $("setupArea").innerHTML = html;
+
+  const input = $("setupInput");
+
+  if (input) {
+    input.focus();
+
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        nextSetup();
+      }
+    });
+  }
+}
+
+function selectSetupOption(option) {
+  const step = setupSteps[setupStep];
+
+  setupData[step.key] = option;
+  setupStep++;
+
+  if (setupStep >= setupSteps.length) {
+    beginGame();
+  } else {
+    renderSetup();
+  }
+}
+
+function nextSetup() {
+  const step = setupSteps[setupStep];
+  const input = $("setupInput");
+
+  if (!input || !input.value.trim()) {
+    alert("请先填写内容。");
+    return;
+  }
+
+  setupData[step.key] = input.value.trim();
+  setupStep++;
+
+  if (setupStep >= setupSteps.length) {
+    beginGame();
+  } else {
+    renderSetup();
+  }
+}
+
+function beginGame() {
+  const year =
+    setupData.era === "复苏初期" ? 2013 :
+    setupData.era === "复苏高峰" ? 2020 :
+    2026;
+
+  game = {
+    name: setupData.name,
+    age: 18,
+    era: setupData.era,
+    origin: setupData.origin,
+    location: setupData.location,
+    talent: setupData.talent,
+    goal: setupData.goal,
+
+    year: year,
+    month: 3,
+
+    identity: "普通人",
+    money: 1000,
+    gold: 0,
+    health: 100,
+    observation:
+      setupData.talent === "过目不忘" ? 55 :
+      setupData.talent === "机灵" ? 45 : 30,
+
+    ruleUnderstanding:
+      setupData.talent === "对异常敏感" ? 45 : 20,
+
+    reputation: 0,
+    assets: "租住的一间小屋",
+    alive: true,
+    records: []
+  };
+
+  $("startScreen").classList.add("hidden");
+
+  addRecord(
+`你叫${game.name}，出生于${game.era}。
+你来自${game.origin}，目前生活在${game.location}。
+你没有传奇身世，也没有人会主动把力量交给你。
+
+你的目标是：${game.goal}`
+  );
+
+  updateStatus();
+  showNode("intro_1");
+}
+
+/* =========================
+   剧情节点
+========================= */
+
+const storyNodes = {
+  intro_1: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`三月的夜里，老城刚下过一场雨。
+
+你提着一袋打折蔬菜，从巷口经过。
+街边的旧路灯忽明忽暗，雨水顺着电线往下滴。
+
+就在你经过那栋废弃居民楼时，楼上忽然传来一声敲门声。
+
+咚。`,
+    next: "intro_2"
+  },
+
+  intro_2: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`你停下脚步。
+
+那栋楼已经空了半年。
+物业说里面没有住户，门窗也都被封过。
+
+可二楼最里面那间屋子，刚才明明亮着灯。
+
+然后，第二声敲门响了。`,
+    choices: [
+      {
+        text: "抬头看二楼的窗户",
+        hint: "观察异常，但可能被某种东西注意到",
+        next: "look_window",
+        effect: {
+          observation: 2
+        }
+      },
+      {
+        text: "低头离开，不理会声音",
+        hint: "避免主动触发未知规则",
+        next: "leave_building",
+        effect: {
+          health: 1
+        }
+      },
+      {
+        text: "走到楼门口，确认里面有没有人",
+        hint: "主动接触异常，风险较高",
+        next: "enter_building",
+        effect: {
+          ruleUnderstanding: 2,
+          health: -5
+        }
+      }
+    ]
+  },
+
+  look_window: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`你抬头看去。
+
+二楼的窗帘没有完全拉上。
+昏黄的灯光后面，像是站着一个人。
+
+它没有脸。
+
+你刚意识到这一点，窗帘后面的东西也缓缓抬起了头。
+
+这时，你的手机突然响了一声。`,
+    choices: [
+      {
+        text: "立刻低头，看手机",
+        hint: "不再与窗内的东西对视",
+        next: "phone_message",
+        effect: {
+          observation: 1
+        }
+      },
+      {
+        text: "继续盯着窗户",
+        hint: "你想确认它到底是什么",
+        next: "stare_window",
+        effect: {
+          observation: 3,
+          health: -20
+        }
+      }
+    ]
+  },
+
+  leave_building: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你没有回头。
+
+身后传来第三声敲门。
+这一次，声音不是来自废楼。
+
+而是来自你身边。
+
+像有人贴着你的耳朵，用指节轻轻敲了一下。`,
+    choices: [
+      {
+        text: "继续向前走，假装什么都没听见",
+        hint: "不回应，不确认，不回头",
+        next: "safe_return",
+        effect: {
+          health: 2,
+          observation: 1
+        }
+      },
+      {
+        text: "回头看是谁在敲门",
+        hint: "确认声音来源",
+        next: "turn_back",
+        effect: {
+          health: -30
+        }
+      }
+    ]
+  },
+
+  enter_building: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`你走到了废楼门口。
+
+门上的封条已经发黑，中央却有一个新鲜的手印。
+手印很小，五根手指全部朝向门外。
+
+你伸出手，碰到了门把手。
+
+楼里传来一个女人的声音：
+
+“你终于回来了。”`,
+    choices: [
+      {
+        text: "松开门把手，立刻离开",
+        hint: "不回应未知声音",
+        next: "safe_return",
+        effect: {
+          health: -5,
+          ruleUnderstanding: 3
+        }
+      },
+      {
+        text: "回答：“你是谁？”",
+        hint: "回应未知对象",
+        next: "answer_voice",
+        effect: {
+          health: -45,
+          ruleUnderstanding: 2
+        }
+      }
+    ]
+  },
+
+  phone_message: {
+    scene: "night",
+    speaker: "手机短信",
+    text:
+`屏幕上是一条没有号码来源的短信。
+
+【不要看二楼的窗户。
+不要回答身后的声音。
+不要在第三声敲门后回头。】
+
+短信只有三句话。
+
+而你刚才，已经违反了第一条。`,
+    choices: [
+      {
+        text: "把短信截图保存下来",
+        hint: "留下规则记录",
+        next: "record_rule",
+        effect: {
+          observation: 2,
+          ruleUnderstanding: 4
+        }
+      },
+      {
+        text: "删除短信，认为是恶作剧",
+        hint: "不相信异常信息",
+        next: "safe_return",
+        effect: {
+          health: -5
+        }
+      }
+    ]
+  },
+
+  record_rule: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你把短信保存下来，又拍了一张废楼的照片。
+
+照片里，二楼窗户后面并没有人。
+
+但在你的身后，站着一个模糊的人影。
+
+你回到家后，照片已经变成了一张纯黑的图片。`,
+    choices: [
+      {
+        text: "把照片和短信交给警方",
+        hint: "寻求官方帮助",
+        next: "police_visit",
+        effect: {
+          reputation: 1
+        }
+      },
+      {
+        text: "把记录藏起来，暂时不告诉任何人",
+        hint: "避免让更多人知道",
+        next: "hide_record",
+        effect: {
+          ruleUnderstanding: 2
+        }
+      }
+    ]
+  },
+
+  safe_return: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你没有回头。
+
+直到走进人多的街道，身后的敲门声才消失。
+
+这一晚，你没有获得力量，也没有发现什么宝物。
+你只是比大多数人多记住了一件事：
+
+有些声音，不能回应。`,
+    choices: [
+      {
+        text: "第二天去东市打听消息",
+        hint: "开始接触规则相关的传闻",
+        next: "market",
+        effect: {
+          money: -30,
+          ruleUnderstanding: 1
+        }
+      },
+      {
+        text: "把这件事彻底忘掉，继续普通生活",
+        hint: "暂时远离异常",
+        next: "ordinary_month",
+        effect: {
+          money: 150,
+          health: 2
+        }
+      }
+    ]
+  },
+
+  stare_window: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`你继续盯着那扇窗。
+
+窗帘后面的东西贴近了玻璃。
+
+它没有五官，却像是在对你笑。
+
+下一秒，整栋楼的窗户同时亮了起来。`,
+    choices: [
+      {
+        text: "闭上眼睛，转身离开",
+        hint: "停止观察",
+        next: "escape",
+        effect: {
+          health: -15,
+          observation: 2
+        }
+      },
+      {
+        text: "继续观察它的动作",
+        hint: "试图找出规律",
+        next: "bad_end",
+        effect: {
+          health: -100
+        }
+      }
+    ]
+  },
+
+  turn_back: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你回头了。
+
+巷子里没有人。
+
+但那扇废楼的门，不知什么时候已经出现在你身后。
+门缝里伸出一只苍白的手，轻轻搭在你的肩膀上。`,
+    choices: [
+      {
+        text: "挣脱后逃向街口",
+        hint: "凭本能逃跑",
+        next: "escape",
+        effect: {
+          health: -30
+        }
+      },
+      {
+        text: "站在原地，询问对方是谁",
+        hint: "与异常交流",
+        next: "bad_end",
+        effect: {
+          health: -100
+        }
+      }
+    ]
+  },
+
+  answer_voice: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`门后的女人笑了。
+
+“既然你回来了，为什么还站在外面？”
+
+门把手开始自己转动。
+
+你忽然意识到，刚才那句话并不是在邀请你进去。
+它是在确认你是否承认自己属于这里。`,
+    choices: [
+      {
+        text: "立刻松手，闭嘴离开",
+        hint: "拒绝继续回应",
+        next: "escape",
+        effect: {
+          health: -35,
+          ruleUnderstanding: 3
+        }
+      },
+      {
+        text: "回答：“我不是这里的人。”",
+        hint: "尝试否定规则关系",
+        next: "bad_end",
+        effect: {
+          health: -100
+        }
+      }
+    ]
+  },
+
+  market: {
+    scene: "market",
+    speaker: "旁白",
+    text:
+`第二天傍晚，你去了东市。
+
+这里的人比其他地方更少谈论“鬼”，却更常说“规矩”。
+
+一个戴金戒指的中年男人坐在茶摊旁，正翻看一本发黄的记录本。
+
+他注意到了你。`,
+    choices: [
+      {
+        text: "坐到他旁边，询问废楼的事情",
+        hint: "主动打听规则",
+        next: "gold_man",
+        effect: {
+          money: -50,
+          ruleUnderstanding: 3
+        }
+      },
+      {
+        text: "只在远处观察，不主动接触",
+        hint: "收集信息但避免欠下人情",
+        next: "market_observe",
+        effect: {
+          observation: 3
+        }
+      },
+      {
+        text: "直接离开东市",
+        hint: "暂时不接触这些人",
+        next: "ordinary_month",
+        effect: {
+          health: 1
+        }
+      }
+    ]
+  },
+
+  gold_man: {
+    scene: "market",
+    speaker: "黄金商人",
+    text:
+`“废楼？”
+
+男人合上记录本，看了一眼你的手机。
+
+“年轻人，别问这个。知道得越多，越容易碰上不该碰的东西。”
+
+他停了一下，又补充道：
+
+“不过，如果你真的看见了什么，别把照片给任何人看。”`,
+    choices: [
+      {
+        text: "询问他为什么知道这些",
+        hint: "继续追问",
+        next: "free_action",
+        effect: {
+          reputation: -1,
+          ruleUnderstanding: 2
+        }
+      },
+      {
+        text: "感谢他，然后离开",
+        hint: "保持距离",
+        next: "ordinary_month",
+        effect: {
+          reputation: 1,
+          health: 1
+        }
+      }
+    ]
+  },
+
+  market_observe: {
+    scene: "market",
+    speaker: "旁白",
+    text:
+`你在远处坐了两个小时。
+
+期间有三个人来找那个男人。
+他们每个人进门前，都会先看一眼街角的红色雨伞。
+
+最后一个人离开时，男人把一小块金色物体收进了袖子里。
+
+你没有看清那是什么。`,
+    choices: [
+      {
+        text: "记下红色雨伞这个细节",
+        hint: "积累观察记录",
+        next: "ordinary_month",
+        effect: {
+          observation: 4,
+          ruleUnderstanding: 1
+        }
+      },
+      {
+        text: "跟踪最后一个离开的人",
+        hint: "追查消息来源",
+        next: "follow_person",
+        effect: {
+          observation: 2,
+          health: -10
+        }
+      }
+    ]
+  },
+
+  follow_person: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你跟了那个人三条街。
+
+他最终走进一家没有招牌的金店。
+门口没有监控，门内也没有灯。
+
+你站在街对面时，店门忽然开了一条缝。
+
+里面有人问：
+
+“是来卖黄金，还是来卖自己的命？”`,
+    choices: [
+      {
+        text: "转身离开",
+        hint: "不进入陌生据点",
+        next: "ordinary_month",
+        effect: {
+          health: 2
+        }
+      },
+      {
+        text: "走进金店",
+        hint: "进入未知势力的地盘",
+        next: "gold_shop",
+        effect: {
+          health: -15,
+          ruleUnderstanding: 3
+        }
+      }
+    ]
+  },
+
+  gold_shop: {
+    scene: "old-building",
+    speaker: "陌生人",
+    text:
+`门内只有一盏黄色的灯。
+
+柜台后站着一个脸色苍白的年轻人。
+他没有问你的名字，只问你：
+
+“你见过那栋废楼里的东西？”
+
+你没有回答。
+
+他的手指轻轻敲了一下柜台。
+
+咚。`,
+    choices: [
+      {
+        text: "说自己什么都没见过",
+        hint: "隐藏信息",
+        next: "ordinary_month",
+        effect: {
+          reputation: 1
+        }
+      },
+      {
+        text: "承认自己看见过窗户里的人影",
+        hint: "交换消息",
+        next: "free_action",
+        effect: {
+          ruleUnderstanding: 5,
+          health: -10
+        }
+      }
+    ]
+  },
+
+  police_visit: {
+    scene: "hospital",
+    speaker: "旁白",
+    text:
+`你把短信和照片交给了辖区民警。
+
+对方看了很久，只说照片损坏，短信来源无法追查。
+
+但临走前，他忽然问你：
+
+“你有没有听见第三声敲门？”
+
+你没有回答。
+
+他的脸色变了。`,
+    choices: [
+      {
+        text: "把自己知道的全部说出来",
+        hint: "相信官方",
+        next: "official_contact",
+        effect: {
+          reputation: 2,
+          ruleUnderstanding: 2
+        }
+      },
+      {
+        text: "只说自己路过废楼",
+        hint: "保留关键信息",
+        next: "hide_record",
+        effect: {
+          observation: 1
+        }
+      }
+    ]
+  },
+
+  official_contact: {
+    scene: "hospital",
+    speaker: "民警",
+    text:
+`“从今天开始，晚上不要独自出门。”
+
+他说完这句话，又像是觉得太多了，立刻闭上嘴。
+
+你注意到，他的左手一直压在一块金色的薄片上。`,
+    choices: [
+      {
+        text: "询问那块金色薄片是什么",
+        hint: "接触官方秘密",
+        next: "free_action",
+        effect: {
+          ruleUnderstanding: 3
+        }
+      },
+      {
+        text: "记住他的脸，先离开",
+        hint: "不贸然追问",
+        next: "ordinary_month",
+        effect: {
+          observation: 2
+        }
+      }
+    ]
+  },
+
+  hide_record: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你把记录藏进了床底。
+
+那天晚上，你做了一个梦。
+
+梦里，你站在废楼二楼。
+门外有人敲门。
+
+梦中的你没有开门。
+
+可门外的人说：
+
+“你已经记录过我了。”`,
+    choices: [
+      {
+        text: "第二天把记录烧掉",
+        hint: "试图切断联系",
+        next: "ordinary_month",
+        effect: {
+          ruleUnderstanding: 1,
+          health: -5
+        }
+      },
+      {
+        text: "把记录带在身上",
+        hint: "继续研究异常",
+        next: "free_action",
+        effect: {
+          ruleUnderstanding: 4,
+          health: -10
+        }
+      }
+    ]
+  },
+
+  escape: {
+    scene: "night",
+    speaker: "旁白",
+    text:
+`你不知道自己是怎么跑回街上的。
+
+只记得路过便利店时，店里的电视正在播放天气预报。
+
+屏幕右下角显示着一个不存在的日期。
+
+你回头看时，废楼已经不见了。`,
+    choices: [
+      {
+        text: "回家休息，暂时不再调查",
+        hint: "保存体力",
+        next: "ordinary_month",
+        effect: {
+          health: 5
+        }
+      },
+      {
+        text: "把经历写下来",
+        hint: "建立自己的规则记录",
+        next: "hide_record",
+        effect: {
+          observation: 2,
+          ruleUnderstanding: 2
+        }
+      }
+    ]
+  },
+
+  ordinary_month: {
+    scene: "day",
+    speaker: "旁白",
+    text:
+`接下来的一个月，没有发生任何值得记录的大事。
+
+你照常吃饭、上班、回家。
+街坊们谈论房租、菜价和谁家孩子考上了学校。
+
+偶尔有人提起废楼，但话题很快就会被别的声音盖过去。
+
+世界没有因为你的选择而停下来。`,
+    choices: [
+      {
+        text: "找一份普通工作，先攒钱",
+        hint: "获得收入，远离异常",
+        next: "work_month",
+        effect: {
+          money: 400,
+          health: 2
+        }
+      },
+      {
+        text: "继续观察附近的异常",
+        hint: "逐渐提高观察能力",
+        next: "observe_month",
+        effect: {
+          observation: 3,
+          ruleUnderstanding: 1
+        }
+      },
+      {
+        text: "去东市寻找那个黄金商人",
+        hint: "再次接触规则圈子",
+        next: "market",
+        effect: {
+          money: -30
+        }
+      }
+    ]
+  },
+
+  work_month: {
+    scene: "day",
+    speaker: "旁白",
+    text:
+`你找到了一份普通工作。
+
+收入不高，但足够交房租，也能让你在这座城里继续生活。
+
+同事们偶尔会聊起一些奇怪的新闻。
+每当有人说到“废楼”两个字，坐在角落里的老员工都会立刻离开。`,
+    choices: [
+      {
+        text: "询问老员工为什么离开",
+        hint: "从普通人那里收集传闻",
+        next: "free_action",
+        effect: {
+          observation: 2
+        }
+      },
+      {
+        text: "不去追问，专心工作",
+        hint: "维持普通生活",
+        next: "ordinary_month",
+        effect: {
+          money: 300,
+          health: 2
+        }
+      }
+    ]
+  },
+
+  observe_month: {
+    scene: "day",
+    speaker: "旁白",
+    text:
+`你开始有意识地观察日常生活中的细节。
+
+哪家店每天在同一时间关门。
+哪条街的监控总有十分钟空白。
+哪些人从不在雨天出门。
+
+你还没有真正掌握什么规则。
+但你开始知道，规则往往藏在普通人的习惯里。`,
+    choices: [
+      {
+        text: "整理自己的观察记录",
+        hint: "提高规则理解",
+        next: "ordinary_month",
+        effect: {
+          ruleUnderstanding: 3,
+          observation: 2
+        }
+      },
+      {
+        text: "把记录卖给东市的人",
+        hint: "获得金钱，但可能引起注意",
+        next: "market",
+        effect: {
+          money: 200,
+          reputation: -1
+        }
+      }
+    ]
+  },
+
+  free_action: {
+    scene: "night",
+    speaker: "系统",
+    text:
+`你决定暂时离开固定的选择。
+
+点击下方“输入自由行动”，描述你想做的事情。
+系统会根据你的身份、资源、信息和当前规则，计算行动结果。
+
+注意：自由行动不代表一定成功。`,
+    choices: [
+      {
+        text: "输入自由行动",
+        hint: "使用 DeepSeek 或本地随机系统判定",
+        action: "input"
+      },
+      {
+        text: "暂时不做决定",
+        hint: "回到相对安全的生活",
+        next: "ordinary_month"
+      }
+    ]
+  },
+
+  bad_end: {
+    scene: "old-building",
+    speaker: "旁白",
+    text:
+`你最后记得的，是那扇门缓缓打开。
+
+之后的事情，没有人能够说清。
+
+有人说你搬去了外地。
+有人说你还住在那栋废楼里。
+也有人说，最近晚上经过老城时，偶尔能听见一个陌生人敲门。
+
+这段人生结束了。`,
+    choices: [
+      {
+        text: "返回标题",
+        action: "restart"
+      }
+    ]
+  }
+};
+
+/* =========================
+   剧情运行
+========================= */
+
+function showNode(nodeId) {
+  currentNode = nodeId;
+
+  const node = storyNodes[nodeId];
+
+  if (!node) {
+    return;
+  }
+
+  if (node.scene) {
+    $("gameScreen").className =
+      "game-screen " + sceneClass(node.scene);
+  }
+
+  $("speaker").textContent = node.speaker || "旁白";
+  $("dialogueText").textContent = node.text.trim();
+
+  /*
+    重要：
+    每个新剧情节点开始时：
+    1. 显示对话框
+    2. 隐藏选项
+    3. 点击对话框后才显示选项
+  */
+  $("dialogueBox").classList.remove("hidden");
+  $("choices").classList.add("hidden");
+  $("choices").innerHTML = "";
+
+  $("dialogueBox").onclick = null;
+
+  if (node.choices) {
+    $("dialogueBox").onclick = function() {
+      $("dialogueBox").onclick = null;
+      showChoices(node.choices);
+    };
+  } else if (node.next) {
+    $("dialogueBox").onclick = function() {
+      $("dialogueBox").onclick = null;
+      applyNext(node.next);
+    };
+  }
+
+  updateStatus();
+}
+
+function showChoices(choices) {
+  /*
+    重要修复：
+    显示选项时，隐藏对话框。
+    因此选项绝对不会遮挡对话文字。
+  */
+  $("dialogueBox").classList.add("hidden");
+
+  $("choices").classList.remove("hidden");
+  $("choices").innerHTML = "";
+
+  choices.forEach(choice => {
+    const button = document.createElement("button");
+
+    button.className = "choice-button";
+
+    button.innerHTML = `
+      <span>${escapeHtml(choice.text)}</span>
+      ${
+        choice.hint
+          ? `<small>${escapeHtml(choice.hint)}</small>`
+          : ""
+      }
+    `;
+
+    button.onclick = function() {
+      applyChoice(choice);
+    };
+
+    $("choices").appendChild(button);
+  });
+}
+
+function applyChoice(choice) {
+  if (choice.effect) {
+    applyEffect(choice.effect);
+  }
+
+  if (choice.action === "input") {
+    const action = prompt("请输入你想做的行动：");
+
+    if (!action || !action.trim()) {
+      return;
+    }
+
+    runAIAction(action.trim());
+    return;
+  }
+
+  if (choice.action === "restart") {
+    restartGame();
+    return;
+  }
+
+  if (choice.next) {
+    applyNext(choice.next);
+  }
+}
+
+function applyNext(next) {
+  if (game.health <= 0) {
+    showNode("bad_end");
+    return;
+  }
+
+  advanceTime();
+  addRecord("你做出了一个选择。");
+  showNode(next);
+  saveGame();
+}
+
+function applyEffect(effect) {
+  if (effect.money) {
+    game.money += effect.money;
+  }
+
+  if (effect.gold) {
+    game.gold += effect.gold;
+  }
+
+  if (effect.health) {
+    game.health += effect.health;
+  }
+
+  if (effect.observation) {
+    game.observation += effect.observation;
+  }
+
+  if (effect.ruleUnderstanding) {
+    game.ruleUnderstanding += effect.ruleUnderstanding;
+  }
+
+  if (effect.reputation) {
+    game.reputation += effect.reputation;
+  }
+
+  game.health = Math.max(0, Math.min(100, game.health));
+}
+
+function advanceTime() {
+  game.month++;
+
+  if (game.month > 12) {
+    game.month = 1;
+    game.year++;
+    game.age++;
+  }
+}
+
+function sceneClass(scene) {
+  if (scene === "day") {
+    return "day";
+  }
+
+  if (scene === "old-building") {
+    return "old-building";
+  }
+
+  if (scene === "market") {
+    return "market";
+  }
+
+  if (scene === "hospital") {
+    return "hospital";
+  }
+
+  return "night";
+}
+
+/* =========================
+   DeepSeek AI 自由行动
+========================= */
+
+async function runAIAction(action) {
+  const apiKey = $("apiKey").value.trim();
+
+  if (!apiKey) {
+    runLocalAction(action);
+    return;
+  }
+
+  $("dialogueBox").classList.remove("hidden");
+  $("choices").classList.add("hidden");
+
+  $("speaker").textContent = "系统";
+  $("dialogueText").textContent = "正在计算你的行动后果……";
+
+  const systemPrompt = `
+你是《神秘复苏·规则人生》的世界模拟系统。
+
+必须遵守以下规则：
+
+1. 鬼不能被物理攻击杀死。
+2. 能对付鬼的只有鬼。
+3. 普通人不会凭空获得超能力。
+4. 玩家不是世界中心。
+5. NPC有自己的目标、立场和秘密。
+6. 每次行动必须有成本、限制或风险。
+7. 不要直接泄露玩家无法知道的隐藏真相。
+8. 不要每回合都发生重大灵异事件。
+9. 普通日子应该占多数。
+10. 玩家可能失败、受伤、破产、被怀疑甚至死亡。
+11. 采用冷静、克制、都市灵异风格。
+12. 返回严格 JSON，不要使用 Markdown。
+
+请严格返回以下 JSON 格式：
+
+{
+  "text": "剧情结果，300字以内",
+  "money": 0,
+  "gold": 0,
+  "health": 0,
+  "observation": 0,
+  "ruleUnderstanding": 0,
+  "reputation": 0,
+  "nextType": "ordinary"
+}
+
+nextType 只能是：
+ordinary、danger、clue、death。
+`;
+
+  const userPrompt = JSON.stringify({
+    player: game,
+    action: action
+  });
+
+  try {
+    const response = await fetch($("apiUrl").value.trim(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + apiKey
+      },
+      body: JSON.stringify({
+        model: $("modelName").value.trim() || "deepseek-chat",
+        temperature: 0.8,
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: userPrompt
+          }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("DeepSeek 请求失败，状态码：" + response.status);
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content;
+
+    if (!content) {
+      throw new Error("DeepSeek 没有返回有效内容。");
+    }
+
+    const result = JSON.parse(cleanJson(content));
+
+    game.money += Number(result.money) || 0;
+    game.gold += Number(result.gold) || 0;
+    game.health += Number(result.health) || 0;
+    game.observation += Number(result.observation) || 0;
+    game.ruleUnderstanding += Number(result.ruleUnderstanding) || 0;
+    game.reputation += Number(result.reputation) || 0;
+
+    game.health = Math.max(0, Math.min(100, game.health));
+
+    advanceTime();
+
+    addRecord(
+`自由行动：${action}
+
+${result.text}`
+    );
+
+    if (result.nextType === "death" || game.health <= 0) {
+      showNode("bad_end");
+      return;
+    }
+
+    storyNodes.ai_result = {
+      scene: result.nextType === "danger" ? "old-building" : "night",
+      speaker: "旁白",
+      text: result.text,
+      choices: [
+        {
+          text: "继续观察这座城市",
+          hint: "回到当前生活",
+          next: "ordinary_month"
+        },
+        {
+          text: "暂时收手",
+          hint: "不要继续接触异常",
+          next: "ordinary_month"
+        }
+      ]
+    };
+
+    showNode("ai_result");
+    saveGame();
+
+  } catch (error) {
+    $("dialogueText").textContent =
+`DeepSeek 调用失败。
+
+${error.message}
+
+本次行动没有被判定，当前状态不会自动改变。`;
+
+    $("choices").classList.remove("hidden");
+    $("choices").innerHTML = "";
+
+    const button = document.createElement("button");
+    button.className = "choice-button";
+    button.textContent = "返回当前生活";
+    button.onclick = function() {
+      showNode("ordinary_month");
+    };
+
+    $("choices").appendChild(button);
+  }
+}
+
+/* 没有 API Key 时使用本地模式 */
+
+function runLocalAction(action) {
+  let text = "";
+  const random = Math.random();
+
+  if (random < 0.45) {
+    text =
+`你尝试了“${action}”。
+
+这次行动没有得到明确结果，但你注意到了一些细节。
+在规则世界里，没有结果有时也是一种结果。`;
+
+    game.observation += 2;
+    game.ruleUnderstanding += 1;
+
+  } else if (random < 0.8) {
+    text =
+`你尝试了“${action}”。
+
+你得到了一条真假难辨的消息。
+它可能有用，也可能只是有人故意放出来的诱饵。`;
+
+    game.reputation += 1;
+    game.money -= 50;
+
+  } else {
+    text =
+`你尝试了“${action}”。
+
+行动中出现了无法解释的异常。
+你及时离开，但身体和精神都受到了一点影响。`;
+
+    game.health -= 15;
+    game.ruleUnderstanding += 3;
+  }
+
+  game.health = Math.max(0, Math.min(100, game.health));
+
+  advanceTime();
+  addRecord(text);
+
+  if (game.health <= 0) {
+    showNode("bad_end");
+    return;
+  }
+
+  storyNodes.ai_result = {
+    scene: "night",
+    speaker: "旁白",
+    text: text,
+    choices: [
+      {
+        text: "继续生活",
+        next: "ordinary_month"
+      }
+    ]
+  };
+
+  showNode("ai_result");
+  saveGame();
+}
+
+function cleanJson(text) {
+  return text
+    .replace(/^```json/i, "")
+    .replace(/^```/i, "")
+    .replace(/```$/i, "")
+    .trim();
+}
+
+/* =========================
+   状态、记录、存档
+========================= */
+
+function updateStatus() {
+  if (!game) {
+    return;
+  }
+
+  $("dateText").textContent =
+    `${game.year}年${game.month}月`;
+
+  $("placeText").textContent = game.location;
+  $("eraText").textContent = game.era;
+
+  $("statusContent").innerHTML = `
+    ${statusRow("姓名", game.name)}
+    ${statusRow("年龄", game.age + "岁")}
+    ${statusRow("身份", game.identity)}
+    ${statusRow("出身", game.origin)}
+    ${statusRow("现金", game.money + "元")}
+    ${statusRow("黄金", game.gold + "克")}
+    ${statusRow("健康", game.health + "/100")}
+    ${statusRow("观察力", game.observation)}
+    ${statusRow("规则理解", game.ruleUnderstanding)}
+    ${statusRow("名声", game.reputation)}
+    ${statusRow("人生目标", game.goal)}
+    ${statusRow("家底", game.assets)}
+  `;
+
+  $("logContent").innerHTML = game.records
+    .slice()
+    .reverse()
+    .map(item => {
+      return `<div class="log-item">${escapeHtml(item)}</div>`;
+    })
+    .join("");
+}
+
+function statusRow(name, value) {
+  return `
+    <div class="status-item">
+      <span>${escapeHtml(String(name))}</span>
+      <span>${escapeHtml(String(value))}</span>
+    </div>
+  `;
+}
+
+function addRecord(text) {
+  if (!game) {
+    return;
+  }
+
+  game.records.push(
+`【${game.year}年${game.month}月】
+${text}`
+  );
+
+  updateStatus();
+}
+
+function saveGame() {
+  if (!game) {
+    return;
+  }
+
+  localStorage.setItem(
+    "mystery_revival_deepseek_save",
+    JSON.stringify({
+      game: game,
+      currentNode: currentNode
+    })
+  );
+}
+
+function loadGame() {
+  const data = localStorage.getItem(
+    "mystery_revival_deepseek_save"
+  );
+
+  if (!data) {
+    alert("没有找到存档。");
+    return;
+  }
+
+  try {
+    const save = JSON.parse(data);
+
+    game = save.game;
+    currentNode = save.currentNode || "intro_1";
+
+    $("startScreen").classList.add("hidden");
+
+    closePanels();
+    showNode(currentNode);
+
+  } catch (error) {
+    alert("存档损坏，无法读取。");
+  }
+}
+
+function restartGame() {
+  if (!confirm("确定要放弃当前人生并重新开始吗？")) {
+    return;
+  }
+
+  localStorage.removeItem(
+    "mystery_revival_deepseek_save"
+  );
+
+  location.reload();
+}
+
+function saveSettings() {
+  localStorage.setItem(
+    "mystery_deepseek_api_url",
+    $("apiUrl").value
+  );
+
+  localStorage.setItem(
+    "mystery_deepseek_model",
+    $("modelName").value
+  );
+
+  localStorage.setItem(
+    "mystery_deepseek_api_key",
+    $("apiKey").value
+  );
+
+  alert("DeepSeek 设置已保存。");
+}
+
+function loadSettings() {
+  const apiUrl = localStorage.getItem(
+    "mystery_deepseek_api_url"
+  );
+
+  const model = localStorage.getItem(
+    "mystery_deepseek_model"
+  );
+
+  const apiKey = localStorage.getItem(
+    "mystery_deepseek_api_key"
+  );
+
+  if (apiUrl) {
+    $("apiUrl").value = apiUrl;
+  }
+
+  if (model) {
+    $("modelName").value = model;
+  }
+
+  if (apiKey) {
+    $("apiKey").value = apiKey;
+  }
+}
+
+function togglePanel(id) {
+  closePanels();
+  $(id).classList.add("open");
+}
+
+function closePanels() {
+  document.querySelectorAll(".side-panel").forEach(panel => {
+    panel.classList.remove("open");
+  });
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function escapeAttr(text) {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, "&quot;");
+}
+
+/* 启动 */
+
+loadSettings();
+renderSetup();
+</script>
+
+</body>
+</html>
